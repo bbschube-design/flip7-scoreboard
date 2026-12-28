@@ -3,8 +3,15 @@
 <title>Flip 7 Vengeance scoreboard</title>
 <meta name="claude:search" content="A scoreboard for the card game Flip 7 With a Vengeance. Tap the cards each player ends the round with and it works out the round score, running totals and winner, with optional Brutal Mode. Deep red table with white playing cards. Also a score sheet, score tracker, score keeper or calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Bowlby+One&display=swap">
+<meta name="theme-color" content="#7d1029">
+<meta name="apple-mobile-web-app-title" content="Flip 7 Score">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Bowlby One';font-weight:400;font-display:swap;src:url(fonts/bowlby-one-latin-400-normal.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#7d1029;--deep:#570819;--ink:#fff6ef;--soft:#f3c3c3;--card:#fffaf3;--black:#24060d;--hot:#4fe0cd;--big:'Bowlby One',Impact,'Arial Black',sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -226,5 +233,6 @@ const boot=d=>{
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S,open}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
+if(location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 </script></body></html>
