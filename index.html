@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flip 7 Vengeance scoreboard</title>
+<meta name="claude:search" content="A scoreboard for the card game Flip 7 With a Vengeance. Tap the cards each player ends the round with and it works out the round score, running totals and winner, with optional Brutal Mode. Deep red table with white playing cards. Also a score sheet, score tracker, score keeper or calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#7d1029;--deep:#570819;--ink:#fff6ef;--soft:#f3c3c3;--card:#fffaf3;--black:#24060d;--hot:#4fe0cd;--big:'Bowlby One',Impact,'Arial Black',sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Barlow,'Segoe UI',sans-serif;overflow-x:clip}
+main,header{max-width:860px;margin:auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:0}
+h1{font:400 clamp(21px,5vw,32px)/1.05 var(--big);margin:0;text-wrap:balance}
+h2{font:400 21px/1.1 var(--big);margin:0}
+p{margin:0}.soft{color:var(--soft)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--deep);font-weight:700;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:var(--black)}
+.wide{width:100%;min-height:56px;font-size:19px}
+input[type=text],input[type=number]{width:100%;min-height:48px;font-size:17px;border:0;border-radius:10px;padding:8px 14px;background:var(--card);color:var(--black);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+#players{display:grid;gap:8px;margin-bottom:12px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto 84px;align-items:center;gap:4px 14px;width:100%;padding:12px;background:var(--deep);border-radius:14px;text-align:left}
+.p:disabled{opacity:1}.p:disabled .tot{grid-column:2/4}
+.p b{font-size:20px;line-height:1.2;overflow-wrap:anywhere}.p small{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.p .tot{font:400 34px/1 var(--big)}
+.p .now{display:grid;place-items:center;height:56px;border-radius:9px;background:var(--card);color:var(--black);font:400 23px/1 var(--big)}
+.p .now.no{background:none;border:2px dashed #b8566b;color:var(--ink);font:700 15px/1.15 Barlow,sans-serif;text-align:center}
+.p i{grid-column:1/-1;height:8px;border-radius:4px;background:#7d1029;overflow:hidden}.p i span{display:block;height:100%;background:var(--soft);border-radius:4px}
+.lead i span{background:var(--hot)}
+.note{background:var(--card);color:var(--black);border-radius:14px;padding:18px;margin-bottom:12px}.note h2{font-size:clamp(26px,7vw,42px);overflow-wrap:anywhere;margin-bottom:4px}.note button{margin-top:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-top:1px solid #a53a50}thead th{border:0;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+#hist{margin-top:32px}#hist .bar{align-items:center}
+td button,th button{padding:4px 12px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row input{flex:1}
+.set{display:grid;gap:20px}
+label.sw{display:flex;gap:14px;align-items:flex-start;cursor:pointer}label.sw input{width:26px;height:26px;margin:2px 0;flex:none;accent-color:var(--hot)}
+.foot{display:grid;gap:8px}
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;padding:16px;background:var(--bg);color:var(--ink);overflow-y:auto}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+dialog::backdrop{background:#24060dcc}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top output{font:400 46px/1 var(--big)}
+.math{min-height:25px;margin:2px 0 12px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cards button{position:relative;height:66px;padding:0;background:var(--deep);border:2px solid #b8566b;color:var(--ink);font:400 20px/1 var(--big);border-radius:8px}
+.cards button[aria-pressed=true]{background:var(--card);border-color:var(--card);color:#b3122f}
+.cards em{position:absolute;right:-4px;top:-6px;background:var(--hot);color:var(--black);font:700 14px/1 Barlow,sans-serif;padding:4px 6px;border-radius:9px}
+.mods{grid-template-columns:repeat(6,minmax(0,1fr));margin:6px 0 12px}.mods button{height:48px;font-size:17px}.mods button[aria-pressed=true]{background:var(--black);border-color:var(--card);color:var(--card)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.pick button[aria-pressed=true],#bust[aria-pressed=true]{background:var(--card);color:#b3122f}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.typed{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+</style></head><body>
+<header><h1>Flip 7 With a Vengeance</h1><button id="menu">Setup</button></header>
+<main>
+<section id="setup" class="set">
+ <div><h2>Players</h2><p class="soft" style="margin:4px 0 12px">List them in seating order.</p><div id="names"></div><button id="add">Add player</button></div>
+ <div class="typed"><label for="target"><b>Points to win</b><br><span class="soft">The standard game is 200.</span></label><input id="target" type="number" inputmode="numeric" min="1"></div>
+ <label class="sw" for="brutal"><input id="brutal" type="checkbox"><span><b>Brutal Mode</b><br><span class="soft">Scores can go below zero, busted players still take minus cards, and a Flip 7 can hit someone else for −15.</span></span></label>
+ <div class="foot"><p id="err" role="alert"></p><button id="start" class="go wide"></button><button id="fresh" class="wide">Start a new game</button></div>
+</section>
+<section id="game">
+ <div id="won" aria-live="polite"></div>
+ <div class="bar"><h2 id="rnd"></h2><p id="info" class="soft"></p></div>
+ <div id="players"></div>
+ <button id="save" class="go wide"></button><button id="cancel" class="wide" style="margin-top:8px">Cancel changes</button>
+ <div id="hist"></div>
+</section>
+</main>
+<dialog id="sheet" aria-labelledby="who"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='flip7-vengeance-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>n<0?'−'+-n:String(n), sgn=n=>n>0?'+'+n:num(n);
+const MODS=[2,4,6,8,10];
+const pl=n=>({id:'p'+Math.random().toString(36).slice(2,9),name:n||''});
+let S={players:[pl(),pl(),pl()],target:200,brutal:false,rounds:[],draft:{},edit:null,on:false};
+let open=null,arm=null;               // player whose sheet is open; button waiting for a second tap
+const blank=()=>({c:[],m:[],half:false,bust:false,typed:null,hit:null});
+const ent=(r,id)=>r[id]||blank();
+const done=e=>e.bust||e.typed!==null||e.c.length>0||e.m.length>0||e.half;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const flip=e=>!e.bust&&e.typed===null&&e.c.length>=7;
+
+// A player's own score, with the steps that led to it
+function own(e,brutal){
+  if(e.typed!==null)return{s:e.typed,why:'Typed in'};
+  const m=sum(e.m);
+  if(e.bust)return brutal&&m?{s:-m,why:'Busted, minus cards still count: −'+m}:{s:0,why:'Busted'};
+  const f=flip(e);
+  if(e.c.includes(0)&&!f)return{s:0,why:'The Zero wipes the round without a Flip 7'};
+  let s=sum(e.c),w=e.c.length?e.c.join(' + '):'No number cards';
+  if(e.half){s=Math.floor(s/2);w='('+w+') ÷ 2'}
+  if(m){s-=m;w+=' − '+m}
+  if(!brutal&&s<0){s=0;w+=', stops at 0'}
+  if(f){if(brutal&&e.hit)w+=', Flip 7 used as −15';else{s+=15;w+=' + 15 for Flip 7'}}
+  return{s,why:w};
+}
+const hits=(r,id,brutal)=>brutal?S.players.filter(p=>p.id!==id&&flip(ent(r,p.id))&&ent(r,p.id).hit===id).length:0;
+const score=(r,id,brutal)=>own(ent(r,id),brutal).s-15*hits(r,id,brutal);
+const total=id=>sum(S.rounds.map(r=>score(r.e,id,r.brutal)));
+const mode=()=>S.edit===null?S.brutal:S.rounds[S.edit].brutal;
+const nm=p=>p.name.trim()||'Player '+(S.players.indexOf(p)+1);
+const byId=id=>S.players.find(p=>p.id===id);
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function render(){
+  const f=document.activeElement?.id;
+  $('setup').hidden=S.on;$('game').hidden=!S.on;$('menu').hidden=!S.on;
+  if(S.on)game();else setup();
+  sheet();save();
+  if(f&&$(f)&&document.activeElement!==$(f))$(f).focus({preventScroll:true});
+}
+function setup(){
+  $('names').innerHTML=S.players.map((p,i)=>`<div class="row"><input type="text" id="n-${p.id}" data-name="${p.id}" maxlength="24" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(p.name)}"><button id="x-${p.id}" data-drop="${p.id}" aria-label="Remove ${esc(nm(p))}" ${S.players.length<3?'disabled':''}>${arm===p.id?'Tap again':'Remove'}</button></div>`).join('');
+  $('target').value=S.target;$('brutal').checked=S.brutal;
+  const live=S.rounds.length||Object.keys(S.draft).length;
+  $('start').textContent=live?'Back to the game':'Start game';
+  $('fresh').hidden=!live;$('fresh').textContent=arm==='fresh'?'Tap again to clear all scores':'Start a new game';
+}
+function game(){
+  const T=Object.fromEntries(S.players.map(p=>[p.id,total(p.id)])),v=Object.values(T),top=Math.max(...v),leads=S.players.filter(p=>T[p.id]===top);
+  const hit=S.rounds.length>0&&top>=S.target,over=hit&&leads.length===1&&S.edit===null,B=mode();
+  $('won').innerHTML=S.edit!==null||!hit?'':over?`<div class="note"><h2>${esc(nm(leads[0]))} wins with ${num(top)}</h2><p>After ${S.rounds.length} round${S.rounds.length>1?'s':''}. If a score is wrong, edit the round below.</p><button id="again" class="go">Play again with the same players</button></div>`
+    :`<div class="note"><h2>Tied at ${num(top)}</h2><p>${leads.map(p=>esc(nm(p))).join(' and ')} are level. Play another round to settle it.</p></div>`;
+  const n=S.edit===null?S.rounds.length:S.edit;
+  $('rnd').textContent=over?'Final scores':(S.edit===null?'Round ':'Editing round ')+(n+1);
+  $('info').textContent=(over?'':'Dealer: '+nm(S.players[n%S.players.length])+' · ')+'First to '+S.target+(B?' · Brutal Mode':'');
+  const order=over?[...S.players].sort((a,b)=>T[b.id]-T[a.id]):S.players;
+  $('players').innerHTML=order.map(p=>{
+    const e=ent(S.draft,p.id),t=T[p.id],h=hits(S.draft,p.id,B),rank=1+v.filter(x=>x>t).length,r=score(S.draft,p.id,B);
+    const st=[S.rounds.length?['1st','2nd','3rd'][rank-1]||rank+'th':'',flip(e)?'Flip 7':'',h?'hit for −'+15*h:'',e.bust?'busted':''].filter(Boolean).join(' · ');
+    return `<button class="p ${S.rounds.length&&t===top?'lead':''}" id="p-${p.id}" data-open="${p.id}" ${over?'disabled':''}><span><b>${esc(nm(p))}</b><small>${st||'Tap to add cards'}</small></span><span class="tot">${num(t)}</span>${over?'':done(e)?`<span class="now">${sgn(r)}</span>`:'<span class="now no">Add cards</span>'}<i><span style="width:${Math.max(0,Math.min(100,t/S.target*100))}%"></span></i></button>`}).join('');
+  const left=S.players.filter(p=>!done(ent(S.draft,p.id))).length;
+  $('save').hidden=over;$('save').disabled=left>0;$('cancel').hidden=S.edit===null;
+  $('save').textContent=left?`${left} player${left>1?'s':''} still to score`:S.edit===null?'Save round':'Save changes';
+  $('hist').innerHTML=!S.rounds.length?'':`<div class="bar"><h2>Past rounds</h2>${S.edit===null?`<button id="undo">${arm==='undo'?'Tap again to delete':'Delete last round'}</button>`:''}</div><div class="scroll" tabindex="0" role="region" aria-label="Past rounds"><table><thead><tr><th scope="col">Round</th>${S.players.map(p=>`<th scope="col">${esc(nm(p))}</th>`).join('')}</tr></thead><tbody>${S.rounds.map((r,i)=>`<tr><th scope="row"><button id="e-${i}" data-edit="${i}" ${S.edit!==null?'disabled':''} aria-label="Edit round ${i+1}">${i+1} · Edit</button></th>${S.players.map(p=>`<td>${num(score(r.e,p.id,r.brutal))}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
+}
+function line(){
+  const e=ent(S.draft,open),h=hits(S.draft,open,mode());
+  $('live').textContent=done(e)||h?num(score(S.draft,open,mode())):'–';
+  $('why').textContent=(done(e)?own(e,mode()).why:'Tap the cards in front of this player')+(h?`, hit for −${15*h}`:'');
+}
+function sheet(){
+  const d=$('sheet');
+  if(!open||!S.on){if(d.open)d.close();return}
+  const p=byId(open),e=ent(S.draft,open),B=mode(),y=d.scrollTop;
+  const next=nextUp();
+  d.innerHTML=`<div class="top"><h2 id="who" style="overflow-wrap:anywhere">${esc(nm(p))}</h2><output id="live"></output></div><p class="math" id="why" aria-live="polite"></p>
+<div class="cards">${[...Array(14).keys()].map(n=>{const k=e.c.filter(x=>x===n).length;return `<button id="c-${n}" data-card="${n}" aria-pressed="${k>0}" aria-label="${n}${k>1?', two held':''}">${n}${k>1?'<em>×2</em>':''}</button>`}).join('')}</div>
+<p class="soft" style="font-size:15px;margin-top:6px">Tap 13 twice for Lucky 13.</p>
+<div class="cards mods">${MODS.map(m=>`<button id="m-${m}" data-mod="${m}" aria-pressed="${e.m.includes(m)}" aria-label="Minus ${m}">−${m}</button>`).join('')}<button id="half" aria-pressed="${e.half}" aria-label="Divide by 2">÷2</button></div>
+${B&&flip(e)?`<p><b>Flip 7: what happens to the 15?</b></p><div class="pick"><button id="h-me" data-hit="" aria-pressed="${!e.hit}">Take +15</button>${S.players.filter(q=>q.id!==open).map(q=>`<button id="h-${q.id}" data-hit="${q.id}" aria-pressed="${e.hit===q.id}">−15 to ${esc(nm(q))}</button>`).join('')}</div>`:''}
+<div class="typed"><label for="typed">Or type the round score</label><input id="typed" type="number" inputmode="${B?'text':'numeric'}" value="${e.typed??''}"></div>
+<div class="two"><button id="bust" aria-pressed="${e.bust}">Busted</button><button id="clear">Clear</button><button id="close" ${next?'':'class="go" style="grid-column:1/-1"'}>Done</button>${next?`<button id="next" class="go">Next: ${esc(nm(next))}</button>`:''}</div>`;
+  line();if(!d.open)d.showModal();d.scrollTop=y;
+}
+function nextUp(){const i=S.players.findIndex(p=>p.id===open),o=[...S.players.slice(i+1),...S.players.slice(0,i)];return o.find(p=>!done(ent(S.draft,p.id)))}
+function change(fn){const e=structuredClone(ent(S.draft,open));fn(e);if(!flip(e))e.hit=null;S.draft[open]=e}
+const newGame=()=>{S.rounds=[];S.draft={};S.edit=null};
+function twice(k,fn){if(arm===k){arm=null;fn()}else arm=k}
+function start(){
+  const t=Number($('target').value);
+  $('err').textContent=t>=1&&Number.isInteger(t)?'':'Points to win must be a whole number above 0.';
+  if($('err').textContent)return;
+  S.target=t;S.on=true;
+}
+document.addEventListener('click',ev=>{
+  if(ev.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right){open=null;render()}return}
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset,was=arm;
+  if(d.card!==undefined)change(e=>{const n=+d.card,k=e.c.filter(x=>x===n).length,max=n===13?2:1;e.typed=null;e.bust=false;e.c=e.c.filter(x=>x!==n);if(k<max)e.c.push(...Array(k+1).fill(n));e.c.sort((a,z)=>a-z)});
+  else if(d.mod)change(e=>{const m=+d.mod;e.typed=null;e.m=e.m.includes(m)?e.m.filter(x=>x!==m):[...e.m,m]});
+  else if(d.hit!==undefined)change(e=>{e.hit=d.hit||null});
+  else if(d.open)open=d.open;
+  else if(d.edit){S.stash=S.draft;S.edit=+d.edit;S.draft=structuredClone(S.rounds[S.edit].e);scrollTo(0,0)}
+  else if(d.drop){const go=()=>{S.players=S.players.filter(p=>p.id!==d.drop);
+      for(const r of [S.draft,S.stash||{},...S.rounds.map(r=>r.e)]){delete r[d.drop]}};
+    if(S.rounds.length)twice(d.drop,go);else go()}
+  else switch(b.id){
+    case'half':change(e=>{e.typed=null;e.half=!e.half});break;
+    case'bust':change(e=>{e.typed=null;e.bust=!e.bust});break;
+    case'clear':S.draft[open]=blank();break;
+    case'close':open=null;break;
+    case'next':open=nextUp().id;$('sheet').scrollTop=0;break;
+    case'add':{const p=pl();S.players.push(p);render();$('n-'+p.id).focus();return}
+    case'start':start();break;
+    case'fresh':twice('fresh',()=>{newGame();start()});break;
+    case'again':newGame();scrollTo(0,0);break;
+    case'menu':if(S.edit!==null){S.draft=S.stash||{};S.edit=null}S.on=false;scrollTo(0,0);break;
+    case'save':if(S.edit===null){S.rounds.push({brutal:S.brutal,e:S.draft});S.draft={}}else{S.rounds[S.edit].e=S.draft;S.draft=S.stash||{};S.edit=null}scrollTo(0,0);break;
+    case'cancel':S.draft=S.stash||{};S.edit=null;break;
+    case'undo':twice('undo',()=>S.rounds.pop());break;
+  }
+  if(arm===was)arm=null;
+  render();
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.name)byId(t.dataset.name).name=t.value;
+  else if(t.id==='brutal')S.brutal=t.checked;
+  else if(t.id==='target'){if(+t.value>=1&&Number.isInteger(+t.value))S.target=+t.value}
+  else if(t.id==='typed'){
+    const v=t.value.trim()===''||!Number.isFinite(+t.value)?null:Math.trunc(+t.value);
+    S.draft[open]={...blank(),typed:v===null?null:mode()?v:Math.max(0,v)};
+    document.querySelectorAll('#sheet [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    document.querySelectorAll('#sheet em,#sheet .pick').forEach(x=>x.remove());
+    line();game();
+  }
+  save();
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset?.name){const a=[...document.querySelectorAll('[data-name]')],i=a.indexOf(ev.target);(a[i+1]||$('add')).focus();ev.preventDefault()}});
+$('sheet').addEventListener('close',()=>{if(open){open=null;render()}});
+const boot=d=>{
+  try{const x=d?.S||JSON.parse(localStorage.getItem(KEY));if(x?.players?.length>1)S={...S,...x}}catch{}
+  if(d?.open&&byId(d.open))open=d.open;
+  render();
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,open}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
